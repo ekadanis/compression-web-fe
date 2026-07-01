@@ -6,7 +6,8 @@ interface Props { children: ReactNode }
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: '' },
-  { to: '/upload', label: 'Upload', icon: '' },
+  { to: '/upload/video', label: 'Upload Video', icon: '' },
+  { to: '/upload/audio', label: 'Upload Audio', icon: '' },
   { to: '/youtube', label: 'YouTube', icon: '' },
 ];
 

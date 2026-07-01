@@ -23,7 +23,9 @@ export default function App() {
 
           {/* Protected routes */}
           <Route path="/"                         element={<AuthGuard><DashboardPage /></AuthGuard>} />
-          <Route path="/upload"                    element={<AuthGuard><UploadPage /></AuthGuard>} />
+          <Route path="/upload"                    element={<Navigate to="/upload/video" replace />} />
+          <Route path="/upload/video"              element={<AuthGuard><UploadPage mediaType="video" /></AuthGuard>} />
+          <Route path="/upload/audio"              element={<AuthGuard><UploadPage mediaType="audio" /></AuthGuard>} />
           <Route path="/youtube"                   element={<AuthGuard><YoutubePage /></AuthGuard>} />
           <Route path="/soundcloud"                element={<AuthGuard><SoundCloudPage /></AuthGuard>} />
           <Route path="/files/:id"                 element={<AuthGuard><FileDetailPage /></AuthGuard>} />

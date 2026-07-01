@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
 import { DarkSelect } from '../components/DarkSelect';
 import { compressionsApi } from '../api/compressions';
+import { filesApi } from '../api/files';
+import type { File } from '../types';
 
 // Config options
 const VIDEO_FORMATS = ['mp4', 'mkv', 'avi', 'mov'];
@@ -13,6 +15,18 @@ const RESOLUTIONS = ['1920:1080', '1280:720', '854:480', '640:360'];
 const FPS_OPTIONS = ['24', '30', '60'];
 const SAMPLE_RATES = ['22050', '44100', '48000'];
 const CHANNELS = ['mono', 'stereo'];
+
+const getDefaultForm = (mediaType: 'video' | 'audio') => ({
+  format: mediaType === 'video' ? 'mp4' : 'mp3',
+  codec: mediaType === 'video' ? 'libx264' : 'libmp3lame',
+  bitrate: '2000',
+  resolution: '1280:720',
+  fps: '30',
+  audio_bitrate: '128',
+  sample_rate: '44100',
+  channel: 'stereo',
+  is_recommended: false,
+});
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -28,35 +42,45 @@ export function CompressionConfigPage() {
   const navigate = useNavigate();
   const fileId = Number(id);
 
-  const [mediaType, setMediaType] = useState<'video' | 'audio'>('video');
-  const [form, setForm] = useState({
-    format: 'mp4',
-    codec: 'libx264',
-    bitrate: '2000',
-    resolution: '1280:720',
-    fps: '30',
-    audio_bitrate: '128',
-    sample_rate: '44100',
-    channel: 'stereo',
-    is_recommended: false,
-  });
+  const [file, setFile] = useState<File | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [form, setForm] = useState(getDefaultForm('video'));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadFile = async () => {
+      setLoading(true);
+      try {
+        const loadedFile = await filesApi.get(fileId);
+        if (cancelled) return;
+
+        setFile(loadedFile);
+        setForm(getDefaultForm(loadedFile.type));
+      } catch {
+        navigate('/');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    loadFile();
+
+    return () => { cancelled = true; };
+  }, [fileId, navigate]);
 
   const set = (key: string) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm(f => ({ ...f, [key]: e.target.value }));
   const setValue = (key: string, value: string) => setForm(f => ({ ...f, [key]: value }));
 
-  const handleTypeChange = (type: 'video' | 'audio') => {
-    setMediaType(type);
-    setForm(f => ({ ...f, format: type === 'video' ? 'mp4' : 'mp3', codec: type === 'video' ? 'libx264' : 'libmp3lame' }));
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); setError(''); setSubmitting(true);
     try {
+      if (!file) return;
       const payload: Record<string, unknown> = { file_id: fileId, format: form.format };
-      if (mediaType === 'video') {
+      if (file.type === 'video') {
         payload.codec       = form.codec;
         payload.bitrate     = form.bitrate ? Number(form.bitrate) : undefined;
         payload.resolution  = form.resolution || undefined;
@@ -77,6 +101,16 @@ export function CompressionConfigPage() {
     } finally { setSubmitting(false); }
   };
 
+  if (loading) return (
+    <AppLayout>
+      <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 80 }}>
+        <div className="spinner" style={{ width: 36, height: 36 }} />
+      </div>
+    </AppLayout>
+  );
+
+  if (!file) return null;
+
   return (
     <AppLayout>
       <div className="fade-in" style={{ maxWidth: 560 }}>
@@ -90,7 +124,7 @@ export function CompressionConfigPage() {
         </div>
 
         <h1 className="page-title">Configure Compression</h1>
-        <p className="page-subtitle">Set FFMPEG parameters for your compression</p>
+        <p className="page-subtitle">Set FFMPEG parameters for this {file.type} compression</p>
 
         {error && (
           <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 10, padding: '12px 16px', fontSize: 14, color: '#fca5a5', marginBottom: 20 }}>
@@ -98,28 +132,14 @@ export function CompressionConfigPage() {
           </div>
         )}
 
-        {/* Type selector */}
-        <div style={{ display: 'flex', gap: 10, marginBottom: 24 }}>
-          {(['video', 'audio'] as const).map(t => (
-            <button
-              key={t}
-              onClick={() => handleTypeChange(t)}
-              className={mediaType === t ? 'btn-primary' : 'btn-secondary'}
-              style={{ flex: 1, justifyContent: 'center' }}
-            >
-              {t === 'video' ? '🎬 Video' : '🎵 Audio'}
-            </button>
-          ))}
-        </div>
-
         <form onSubmit={handleSubmit}>
           <div className="glass-card" style={{ padding: 24 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
               {/* Format */}
               <Field label="Output Format">
-                <DarkSelect value={form.format} options={(mediaType === 'video' ? VIDEO_FORMATS : AUDIO_FORMATS).map(f => ({ value: f, label: `.${f}` }))} onChange={(newFormat) => {
+                <DarkSelect value={form.format} options={(file.type === 'video' ? VIDEO_FORMATS : AUDIO_FORMATS).map(f => ({ value: f, label: `.${f}` }))} onChange={(newFormat) => {
                   let newCodec = form.codec;
-                  if (mediaType === 'audio') {
+                  if (file.type === 'audio') {
                     if (newFormat === 'mp3') newCodec = 'libmp3lame';
                     if (newFormat === 'aac') newCodec = 'aac';
                     if (newFormat === 'ogg') newCodec = 'libvorbis';
@@ -131,10 +151,10 @@ export function CompressionConfigPage() {
 
               {/* Codec */}
               <Field label="Codec">
-                <DarkSelect value={form.codec} options={(mediaType === 'video' ? VIDEO_CODECS : AUDIO_CODECS).map(c => ({ value: c, label: c }))} onChange={(value) => setValue('codec', value)} />
+                <DarkSelect value={form.codec} options={(file.type === 'video' ? VIDEO_CODECS : AUDIO_CODECS).map(c => ({ value: c, label: c }))} onChange={(value) => setValue('codec', value)} />
               </Field>
 
-              {mediaType === 'video' ? (
+              {file.type === 'video' ? (
                 <>
                   <Field label="Video Bitrate (kbps)">
                     <input type="number" className="form-input" value={form.bitrate} onChange={set('bitrate')} placeholder="e.g. 2000" min={100} />

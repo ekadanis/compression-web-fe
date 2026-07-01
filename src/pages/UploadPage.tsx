@@ -4,9 +4,32 @@ import { AppLayout } from '../components/AppLayout';
 import { filesApi } from '../api/files';
 import { formatBytes } from '../lib/utils';
 
-const ALLOWED = ['mp4', 'mkv', 'avi', 'mov', 'mp3', 'wav', 'aac', 'ogg', 'm4a'];
+type MediaType = 'audio' | 'video';
 
-export function UploadPage() {
+interface UploadPageProps {
+  mediaType: MediaType;
+}
+
+const MEDIA_CONFIG: Record<MediaType, { allowed: string[]; accept: string; title: string; subtitle: string; icon: string; button: string }> = {
+  video: {
+    allowed: ['mp4', 'mkv', 'avi', 'mov'],
+    accept: 'video/*,.mkv',
+    title: 'Upload Video',
+    subtitle: 'Supported: MP4, MKV, AVI, MOV',
+    icon: '🎬',
+    button: '⬆️ Upload Video',
+  },
+  audio: {
+    allowed: ['mp3', 'wav', 'aac', 'ogg', 'm4a'],
+    accept: 'audio/*,.aac,.ogg,.m4a',
+    title: 'Upload Audio',
+    subtitle: 'Supported: MP3, WAV, AAC, OGG, M4A',
+    icon: '🎵',
+    button: '⬆️ Upload Audio',
+  },
+};
+
+export function UploadPage({ mediaType }: UploadPageProps) {
   const [file, setFile] = useState<globalThis.File | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -16,10 +39,11 @@ export function UploadPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const uploadStartedAtRef = useRef<number | null>(null);
   const navigate = useNavigate();
+  const config = MEDIA_CONFIG[mediaType];
 
   const validate = (f: globalThis.File): string => {
     const ext = f.name.split('.').pop()?.toLowerCase() ?? '';
-    if (!ALLOWED.includes(ext)) return `File type .${ext} is not supported.`;
+    if (!config.allowed.includes(ext)) return `File type .${ext} is not supported for ${mediaType} upload.`;
     if (f.size > 512 * 1024 * 1024 * 1024) return 'File exceeds 512 MB limit.';
     return '';
   };
@@ -69,14 +93,13 @@ export function UploadPage() {
     }
   };
 
-  const isVideo = (name: string) => ['mp4','mkv','avi','mov'].includes(name.split('.').pop()?.toLowerCase() ?? '');
   const estimateText = getUploadEstimateText(progress, remainingSeconds);
 
   return (
     <AppLayout>
       <div className="fade-in" style={{ maxWidth: 620 }}>
-        <h1 className="page-title">Upload File</h1>
-        <p className="page-subtitle">Supported: MP4, MKV, AVI, MOV, MP3, WAV, AAC, OGG ·</p>
+        <h1 className="page-title">{config.title}</h1>
+        <p className="page-subtitle">{config.subtitle}</p>
 
         {/* Dropzone */}
         <div
@@ -90,7 +113,7 @@ export function UploadPage() {
           <input
             ref={inputRef}
             type="file"
-            accept="video/*,audio/*,.mkv,.aac,.ogg"
+            accept={config.accept}
             style={{ display: 'none' }}
             onChange={e => { const f = e.target.files?.[0]; if (f) pick(f); }}
           />
@@ -98,7 +121,7 @@ export function UploadPage() {
           {file ? (
             <div>
               <div style={{ fontSize: 48, marginBottom: 12 }}>
-                {isVideo(file.name) ? '🎬' : '🎵'}
+                {config.icon}
               </div>
               <p style={{ fontSize: 16, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 }}>
                 {file.name}
@@ -111,7 +134,7 @@ export function UploadPage() {
             <div>
               <p style={{ fontSize: 48, marginBottom: 12 }}>☁️</p>
               <p style={{ fontSize: 16, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 8 }}>
-                Drag & drop your file here
+                Drag & drop your {mediaType} file here
               </p>
               <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 16 }}>
                 or click to browse
@@ -156,7 +179,7 @@ export function UploadPage() {
             onClick={handleUpload}
             disabled={!file || uploading}
           >
-            {uploading ? <><span className="spinner" /> Uploading…</> : '⬆️ Upload File'}
+            {uploading ? <><span className="spinner" /> Uploading…</> : config.button}
           </button>
           <button className="btn-secondary" onClick={() => navigate('/')}>Cancel</button>
         </div>

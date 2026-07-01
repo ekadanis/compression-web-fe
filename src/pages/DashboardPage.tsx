@@ -75,7 +75,7 @@ export function DashboardPage() {
             <h1 className="page-title">Dashboard</h1>
             <p className="page-subtitle">Your media files and compressions</p>
           </div>
-          <button className="btn-primary" onClick={() => navigate('/upload')}>
+          <button className="btn-primary" onClick={() => navigate('/upload/video')}>
             ⬆️ Upload File
           </button>
         </div>
@@ -151,7 +151,7 @@ export function DashboardPage() {
               <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 20 }}>
                 Upload your first audio or video file to get started
               </p>
-              <button className="btn-primary" onClick={() => navigate('/upload')}>
+              <button className="btn-primary" onClick={() => navigate('/upload/video')}>
                 ⬆️ Upload Now
               </button>
             </div>
