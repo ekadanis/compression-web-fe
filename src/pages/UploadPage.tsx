@@ -23,7 +23,7 @@ const MEDIA_CONFIG: Record<MediaType, { allowed: string[]; accept: string; title
     allowed: ['mp3', 'wav', 'aac', 'ogg', 'm4a'],
     accept: 'audio/*,.aac,.ogg,.m4a',
     title: 'Upload Audio',
-    subtitle: 'Supported: MP3, WAV, AAC, OGG, M4A',
+    subtitle: 'Supported: MP3, WAV, AAC, OGG',
     icon: '🎵',
     button: '⬆️ Upload Audio',
   },
