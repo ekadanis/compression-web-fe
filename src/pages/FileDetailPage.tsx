@@ -6,7 +6,7 @@ import { ConfirmModal } from '../components/ConfirmModal';
 import { filesApi } from '../api/files';
 import { compressionsApi } from '../api/compressions';
 import type { File, Compression } from '../types';
-import { formatBytes, formatDuration, formatDate } from '../lib/utils';
+import { formatBytes, formatDuration, formatDate, getErrorMessage } from '../lib/utils';
 
 const STATUS_CLASS: Record<string, string> = {
   uploaded: 'badge-uploaded', processing: 'badge-processing',
@@ -23,6 +23,7 @@ export function FileDetailPage() {
   const [playingMedia, setPlayingMedia] = useState<{ url: string; type: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Compression | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState('');
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
@@ -33,8 +34,9 @@ export function FileDetailPage() {
       setCompressions(prev => prev.filter(c => c.id !== deleteTarget.id));
       setSelectedIds(prev => prev.filter(cid => cid !== deleteTarget.id));
       setDeleteTarget(null);
-    } catch (err) {
-      alert('Failed to delete compression.');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to delete compression.'));
+      setDeleteTarget(null);
     } finally {
       setDeleting(false);
     }
@@ -51,8 +53,11 @@ export function FileDetailPage() {
       const f = await filesApi.get(Number(id));
       setFile(f);
       setCompressions(f.compressions ?? []);
-    } catch { navigate('/'); }
-    finally { setLoading(false); }
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to load file details.'));
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -92,11 +97,37 @@ export function FileDetailPage() {
     </AppLayout>
   );
 
-  if (!file) return null;
+  if (!file) return (
+    <AppLayout>
+      <div className="fade-in" style={{ maxWidth: 600, margin: '0 auto', paddingTop: 60, textAlign: 'center' }}>
+        {error ? (
+          <>
+            <div style={{
+              background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)',
+              borderRadius: 10, padding: '12px 16px', fontSize: 14, color: '#fca5a5', marginBottom: 20,
+            }}>
+              {error}
+            </div>
+            <button className="btn-secondary" onClick={() => navigate('/')}>Back to Dashboard</button>
+          </>
+        ) : null}
+      </div>
+    </AppLayout>
+  );
 
   return (
     <AppLayout>
       <div className="fade-in">
+        {/* Error banner */}
+        {error && (
+          <div style={{
+            background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)',
+            borderRadius: 10, padding: '12px 16px', fontSize: 14, color: '#fca5a5', marginBottom: 20,
+          }}>
+            {error}
+          </div>
+        )}
+
         {/* Breadcrumb */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 24, fontSize: 13, color: 'var(--text-secondary)' }}>
           <button onClick={() => navigate('/')} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: 0 }}>

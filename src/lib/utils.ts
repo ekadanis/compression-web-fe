@@ -34,3 +34,13 @@ export function fileTypeIcon(type: string): string {
 export function cn(...classes: (string | boolean | undefined | null)[]): string {
   return classes.filter(Boolean).join(' ');
 }
+
+/** Extract a human-readable message from an API/axios error */
+export function getErrorMessage(err: unknown, fallback = 'Something went wrong.'): string {
+  if (typeof err === 'object' && err !== null && 'response' in err) {
+    const resp = (err as { response?: { data?: { message?: string } } }).response;
+    if (resp?.data?.message) return resp.data.message;
+  }
+  if (err instanceof Error) return err.message;
+  return fallback;
+}
