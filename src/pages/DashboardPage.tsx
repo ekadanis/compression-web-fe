@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
 import { FileCard } from '../components/FileCard';
 import { ConfirmModal } from '../components/ConfirmModal';
+import { LoadingSpinner } from '../components/LoadingSpinner';
+import { EmptyState } from '../components/EmptyState';
 import { filesApi } from '../api/files';
 import type { File, PaginatedResponse } from '../types';
 import { formatBytes } from '../lib/utils';
@@ -141,20 +143,14 @@ export function DashboardPage() {
             </div>
           </div>
           {loading ? (
-            <div style={{ display: 'flex', justifyContent: 'center', padding: 60 }}>
-              <div className="spinner" style={{ width: 32, height: 32 }} />
-            </div>
+            <LoadingSpinner size={32} padding={60} />
           ) : files.length === 0 ? (
-            <div className="glass-card" style={{ padding: 60, textAlign: 'center' }}>
-              <p style={{ fontSize: 40, marginBottom: 16 }}>🎬</p>
-              <p style={{ fontSize: 18, fontWeight: 600, color: 'var(--text-primary)' }}>No files yet</p>
-              <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 20 }}>
-                Upload your first audio or video file to get started
-              </p>
-              <button className="btn-primary" onClick={() => navigate('/upload/video')}>
-                ⬆️ Upload Now
-              </button>
-            </div>
+            <EmptyState
+              icon="🎬"
+              title="No files yet"
+              subtitle="Upload your first audio or video file to get started"
+              action={{ label: '⬆️ Upload Now', onClick: () => navigate('/upload/video') }}
+            />
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(300px,1fr))', gap: 16 }}>
               {files.map(file => (

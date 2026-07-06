@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
+import { Breadcrumb } from '../components/Breadcrumb';
+import { LoadingSpinner } from '../components/LoadingSpinner';
 import { compressionsApi } from '../api/compressions';
 import type { CompareResult } from '../types';
 import { formatBytes, formatDuration } from '../lib/utils';
@@ -29,22 +31,17 @@ export function ComparePage() {
   return (
     <AppLayout>
       <div className="fade-in">
-        {/* Breadcrumb */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 24, fontSize: 13, color: 'var(--text-secondary)' }}>
-          <button onClick={() => navigate('/')} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: 0 }}>Dashboard</button>
-          <span>/</span>
-          <button onClick={() => navigate(`/files/${fileId}`)} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: 0 }}>File Detail</button>
-          <span>/</span>
-          <span style={{ color: 'var(--text-primary)' }}>Compare</span>
-        </div>
+        <Breadcrumb items={[
+          { label: 'Dashboard', to: '/' },
+          { label: 'File Detail', to: `/files/${fileId}` },
+          { label: 'Compare' },
+        ]} />
 
         <h1 className="page-title">Side-by-Side Comparison</h1>
         <p className="page-subtitle">Compare compressions against the original file</p>
 
         {loading ? (
-          <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 80 }}>
-            <div className="spinner" style={{ width: 36, height: 36 }} />
-          </div>
+          <LoadingSpinner padding={80} />
         ) : error ? (
           <div className="glass-card" style={{ padding: 32, textAlign: 'center', color: '#fca5a5' }}>⚠️ {error}</div>
         ) : result && (

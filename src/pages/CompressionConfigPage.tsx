@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
 import { DarkSelect } from '../components/DarkSelect';
+import { AlertBanner } from '../components/AlertBanner';
+import { Breadcrumb } from '../components/Breadcrumb';
+import { LoadingSpinner } from '../components/LoadingSpinner';
 import { compressionsApi } from '../api/compressions';
 import { filesApi } from '../api/files';
 import type { File } from '../types';
@@ -103,9 +106,7 @@ export function CompressionConfigPage() {
 
   if (loading) return (
     <AppLayout>
-      <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 80 }}>
-        <div className="spinner" style={{ width: 36, height: 36 }} />
-      </div>
+      <LoadingSpinner padding={80} />
     </AppLayout>
   );
 
@@ -114,23 +115,16 @@ export function CompressionConfigPage() {
   return (
     <AppLayout>
       <div className="fade-in" style={{ maxWidth: 560 }}>
-        {/* Breadcrumb */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 24, fontSize: 13, color: 'var(--text-secondary)' }}>
-          <button onClick={() => navigate('/')} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: 0 }}>Dashboard</button>
-          <span>/</span>
-          <button onClick={() => navigate(`/files/${fileId}`)} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: 0 }}>File Detail</button>
-          <span>/</span>
-          <span style={{ color: 'var(--text-primary)' }}>New Compression</span>
-        </div>
+        <Breadcrumb items={[
+          { label: 'Dashboard', to: '/' },
+          { label: 'File Detail', to: `/files/${fileId}` },
+          { label: 'New Compression' },
+        ]} />
 
         <h1 className="page-title">Configure Compression</h1>
         <p className="page-subtitle">Set FFMPEG parameters for this {file.type} compression</p>
 
-        {error && (
-          <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 10, padding: '12px 16px', fontSize: 14, color: '#fca5a5', marginBottom: 20 }}>
-            ⚠️ {error}
-          </div>
-        )}
+        <AlertBanner message={error} />
 
         <form onSubmit={handleSubmit}>
           <div className="glass-card" style={{ padding: 24 }}>

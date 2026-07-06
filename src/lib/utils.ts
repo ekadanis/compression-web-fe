@@ -34,3 +34,32 @@ export function fileTypeIcon(type: string): string {
 export function cn(...classes: (string | boolean | undefined | null)[]): string {
   return classes.filter(Boolean).join(' ');
 }
+
+/** Shared status → badge-class mapping used across FileCard, CompressionCard, FileDetailPage */
+export const STATUS_BADGE_CLASS: Record<string, string> = {
+  uploaded: 'badge-uploaded',
+  processing: 'badge-processing',
+  done: 'badge-done',
+  failed: 'badge-failed',
+};
+
+/** Shared dark input style for form fields (YouTube, SoundCloud pages, etc.) */
+export const darkInputStyle: React.CSSProperties = {
+  border: '1px solid var(--border)',
+  background: '#151522',
+  color: 'var(--text-primary)',
+  borderRadius: 12,
+  padding: '12px 14px 12px 18px',
+  outline: 'none',
+  width: '100%',
+  appearance: 'none',
+  WebkitAppearance: 'none',
+  MozAppearance: 'none',
+};
+
+/** Returns the current local datetime string for use as a `min` value on datetime-local inputs. */
+export function getMinDateTimeLocal(): string {
+  const date = new Date();
+  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+  return date.toISOString().slice(0, 16);
+}

@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
+import { AlertBanner } from '../components/AlertBanner';
 import { filesApi } from '../api/files';
 import { formatBytes } from '../lib/utils';
 
@@ -147,14 +148,7 @@ export function UploadPage({ mediaType }: UploadPageProps) {
         </div>
 
         {/* Error */}
-        {error && (
-          <div style={{
-            background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)',
-            borderRadius: 10, padding: '12px 16px', fontSize: 14, color: '#fca5a5', marginBottom: 16,
-          }}>
-            ⚠️ {error}
-          </div>
-        )}
+        <AlertBanner message={error} style={{ marginBottom: 16 }} />
 
         {/* Upload progress */}
         {uploading && (
