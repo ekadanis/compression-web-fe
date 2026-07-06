@@ -3,7 +3,7 @@ import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
 import { compressionsApi } from '../api/compressions';
 import type { CompareResult } from '../types';
-import { formatBytes, formatDuration } from '../lib/utils';
+import { formatBytes, formatDuration, getErrorMessage } from '../lib/utils';
 
 export function ComparePage() {
   const { id } = useParams<{ id: string }>();
@@ -20,7 +20,7 @@ export function ComparePage() {
     if (!ids.length) { navigate(`/files/${fileId}`); return; }
     compressionsApi.compare(fileId, ids)
       .then(setResult)
-      .catch(() => setError('Failed to load comparison data.'))
+      .catch((err: unknown) => setError(getErrorMessage(err, 'Failed to load comparison data.')))
       .finally(() => setLoading(false));
   }, []);
 

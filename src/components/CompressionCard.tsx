@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import type { Compression } from '../types';
-import { formatBytes } from '../lib/utils';
+import { formatBytes, getErrorMessage } from '../lib/utils';
 import { Play, Download, Trash2 } from 'lucide-react';
 import { compressionsApi } from '../api/compressions';
 
@@ -23,9 +24,16 @@ export function CompressionCard({ compression, originalSize, onPlay, onDelete }:
   const progress = Math.min(100, Math.max(0, Math.round(compression.progress ?? 0)));
   const canPreview = isPreviewableCompression(compression.format);
 
+  const [downloadError, setDownloadError] = useState('');
+
   const handleDownload = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
-    await compressionsApi.download(compression);
+    setDownloadError('');
+    try {
+      await compressionsApi.download(compression);
+    } catch (err: unknown) {
+      setDownloadError(getErrorMessage(err, 'Download failed.'));
+    }
   };
 
   return (
@@ -130,6 +138,17 @@ export function CompressionCard({ compression, originalSize, onPlay, onDelete }:
               </button>
             </>
           )}
+        </div>
+      )}
+
+      {/* Download error */}
+      {downloadError && (
+        <div style={{
+          marginTop: 8, padding: '8px 12px',
+          background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)',
+          borderRadius: 8, fontSize: 12, color: '#fca5a5',
+        }}>
+          {downloadError}
         </div>
       )}
 

@@ -4,7 +4,8 @@ import { AppLayout } from '../components/AppLayout';
 import { DarkSelect } from '../components/DarkSelect';
 import { compressionsApi } from '../api/compressions';
 import { filesApi } from '../api/files';
-import type { File } from '../types';
+import type { CreateCompressionPayload, File } from '../types';
+import { getErrorMessage } from '../lib/utils';
 
 // Config options
 const VIDEO_FORMATS = ['mp4', 'mkv', 'avi', 'mov'];
@@ -59,8 +60,10 @@ export function CompressionConfigPage() {
 
         setFile(loadedFile);
         setForm(getDefaultForm(loadedFile.type));
-      } catch {
-        navigate('/');
+      } catch (err: unknown) {
+        if (!cancelled) {
+          setError(getErrorMessage(err, 'Failed to load file.'));
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -93,11 +96,12 @@ export function CompressionConfigPage() {
         payload.channel       = form.channel;
       }
       payload.is_recommended = form.is_recommended;
-      await compressionsApi.create(payload as any);
+      await compressionsApi.create(payload as unknown as CreateCompressionPayload);
       navigate(`/files/${fileId}`);
-    } catch (err: any) {
-      const msgs = err.response?.data?.errors;
-      setError(msgs ? Object.values(msgs).flat().join(' ') : 'Failed to start compression.');
+    } catch (err: unknown) {
+      const resp = (err as { response?: { data?: { errors?: Record<string, string[]>; message?: string } } }).response;
+      const msgs = resp?.data?.errors;
+      setError(msgs ? Object.values(msgs).flat().join(' ') : getErrorMessage(err, 'Failed to start compression.'));
     } finally { setSubmitting(false); }
   };
 
@@ -109,7 +113,18 @@ export function CompressionConfigPage() {
     </AppLayout>
   );
 
-  if (!file) return null;
+  if (!file) return (
+    <AppLayout>
+      <div className="fade-in" style={{ maxWidth: 560 }}>
+        {error && (
+          <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 10, padding: '12px 16px', fontSize: 14, color: '#fca5a5', marginBottom: 20 }}>
+            {error}
+          </div>
+        )}
+        <button className="btn-secondary" onClick={() => navigate('/')}>Back to Dashboard</button>
+      </div>
+    </AppLayout>
+  );
 
   return (
     <AppLayout>

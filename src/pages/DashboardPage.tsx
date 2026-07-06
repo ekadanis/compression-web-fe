@@ -5,7 +5,7 @@ import { FileCard } from '../components/FileCard';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { filesApi } from '../api/files';
 import type { File, PaginatedResponse } from '../types';
-import { formatBytes } from '../lib/utils';
+import { formatBytes, getErrorMessage } from '../lib/utils';
 
 type FileTypeFilter = 'all' | 'audio' | 'video';
 type FileSort = 'updated_desc' | 'updated_asc' | 'name_asc' | 'name_desc';
@@ -31,16 +31,21 @@ export function DashboardPage() {
   const [search, setSearch] = useState('');
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState('');
   const [openDropdown, setOpenDropdown] = useState<'type' | 'sort' | null>(null);
   const navigate = useNavigate();
 
   const load = async (page = 1) => {
     setLoading(true);
+    setError('');
     try {
       const res = await filesApi.list({ page, type: typeFilter, sort, search: search.trim() || undefined });
       setData(res);
-    } catch { /* ignore */ }
-    finally { setLoading(false); }
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to load files.'));
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => { load(); }, [typeFilter, sort, search]);
@@ -53,6 +58,9 @@ export function DashboardPage() {
       await filesApi.delete(deleteId);
       setDeleteId(null);
       load(data?.current_page ?? 1);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to delete file.'));
+      setDeleteId(null);
     } finally {
       setDeleting(false);
     }
@@ -103,6 +111,16 @@ export function DashboardPage() {
             </div>
           ))}
         </div>
+
+        {/* Error */}
+        {error && (
+          <div style={{
+            background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)',
+            borderRadius: 10, padding: '12px 16px', fontSize: 14, color: '#fca5a5', marginBottom: 20,
+          }}>
+            {error}
+          </div>
+        )}
 
         {/* Files grid */}
         <div>
