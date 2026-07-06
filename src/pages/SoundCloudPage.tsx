@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AppLayout } from '../components/AppLayout';
 import { DarkSelect } from '../components/DarkSelect';
 import { DarkDateTimePicker } from '../components/DarkDateTimePicker';
+import { AlertBanner } from '../components/AlertBanner';
+import { LoadingSpinner } from '../components/LoadingSpinner';
 import { soundcloudApi } from '../api/soundcloud';
-import { formatBytes, formatDate } from '../lib/utils';
+import { formatBytes, formatDate, darkInputStyle, getMinDateTimeLocal } from '../lib/utils';
 import type {
   CreateSoundCloudUploadPayload,
   SoundCloudAccountResponse,
@@ -49,6 +51,7 @@ export function SoundCloudPage() {
     [form.source_id, form.source_type, sources],
   );
   const nowDateTimeLocal = getMinDateTimeLocal();
+  const inputStyle = darkInputStyle;
 
   const load = async () => {
     setLoading(true);
@@ -224,22 +227,11 @@ export function SoundCloudPage() {
           </div>
         </div>
 
-        {message && (
-          <div style={{ background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: 12, padding: '12px 16px', color: '#86efac', marginBottom: 16 }}>
-            {message}
-          </div>
-        )}
-
-        {error && (
-          <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: 12, padding: '12px 16px', color: '#fca5a5', marginBottom: 16 }}>
-            {error}
-          </div>
-        )}
+        <AlertBanner message={message} variant="success" style={{ marginBottom: 16 }} />
+        <AlertBanner message={error} style={{ marginBottom: 16 }} />
 
         {loading ? (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: 80 }}>
-            <div className="spinner" style={{ width: 36, height: 36 }} />
-          </div>
+          <LoadingSpinner />
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.1fr) minmax(320px,0.9fr)', gap: 20, alignItems: 'start' }}>
             <section className="glass-card" style={{ padding: 24 }}>
@@ -447,21 +439,4 @@ export function SoundCloudPage() {
   );
 }
 
-const inputStyle: CSSProperties = {
-  border: '1px solid var(--border)',
-  background: '#151522',
-  color: 'var(--text-primary)',
-  borderRadius: 12,
-  padding: '12px 14px 12px 18px',
-  outline: 'none',
-  width: '100%',
-  appearance: 'none',
-  WebkitAppearance: 'none',
-  MozAppearance: 'none',
-};
 
-function getMinDateTimeLocal(): string {
-  const date = new Date();
-  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
-  return date.toISOString().slice(0, 16);
-}

@@ -1,18 +1,11 @@
 import type { File } from '../types';
-import { formatBytes, formatDate, fileTypeIcon } from '../lib/utils';
+import { formatBytes, formatDate, fileTypeIcon, STATUS_BADGE_CLASS } from '../lib/utils';
 
 interface Props {
   file: File;
   onClick?: () => void;
   onDelete?: () => void;
 }
-
-const STATUS_CLASS: Record<string, string> = {
-  uploaded: 'badge-uploaded',
-  processing: 'badge-processing',
-  done: 'badge-done',
-  failed: 'badge-failed',
-};
 
 const STATUS_DOT: Record<string, string> = {
   uploaded: '●',
@@ -53,7 +46,7 @@ export function FileCard({ file, onClick, onDelete }: Props) {
             </p>
           </div>
         </div>
-        <span className={`badge ${STATUS_CLASS[file.status] ?? 'badge-uploaded'}`}>
+        <span className={`badge ${STATUS_BADGE_CLASS[file.status] ?? 'badge-uploaded'}`}>
           {STATUS_DOT[file.status]} {file.status}
         </span>
       </div>

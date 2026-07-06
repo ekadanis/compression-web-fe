@@ -3,15 +3,13 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
 import { CompressionCard } from '../components/CompressionCard';
 import { ConfirmModal } from '../components/ConfirmModal';
+import { Breadcrumb } from '../components/Breadcrumb';
+import { LoadingSpinner } from '../components/LoadingSpinner';
+import { EmptyState } from '../components/EmptyState';
 import { filesApi } from '../api/files';
 import { compressionsApi } from '../api/compressions';
 import type { File, Compression } from '../types';
-import { formatBytes, formatDuration, formatDate } from '../lib/utils';
-
-const STATUS_CLASS: Record<string, string> = {
-  uploaded: 'badge-uploaded', processing: 'badge-processing',
-  done: 'badge-done', failed: 'badge-failed',
-};
+import { formatBytes, formatDuration, formatDate, STATUS_BADGE_CLASS } from '../lib/utils';
 
 export function FileDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -86,9 +84,7 @@ export function FileDetailPage() {
 
   if (loading) return (
     <AppLayout>
-      <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 80 }}>
-        <div className="spinner" style={{ width: 36, height: 36 }} />
-      </div>
+      <LoadingSpinner padding={80} />
     </AppLayout>
   );
 
@@ -97,14 +93,10 @@ export function FileDetailPage() {
   return (
     <AppLayout>
       <div className="fade-in">
-        {/* Breadcrumb */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 24, fontSize: 13, color: 'var(--text-secondary)' }}>
-          <button onClick={() => navigate('/')} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: 0 }}>
-            Dashboard
-          </button>
-          <span>/</span>
-          <span style={{ color: 'var(--text-primary)' }}>{file.name}</span>
-        </div>
+        <Breadcrumb items={[
+          { label: 'Dashboard', to: '/' },
+          { label: file.name },
+        ]} />
 
         {/* File header */}
         <div className="glass-card" style={{ padding: 28, marginBottom: 28 }}>
@@ -133,7 +125,7 @@ export function FileDetailPage() {
               </div>
             </div>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <span className={`badge ${STATUS_CLASS[file.status]}`}>{file.status}</span>
+              <span className={`badge ${STATUS_BADGE_CLASS[file.status]}`}>{file.status}</span>
               {file.url && (
                 <button 
                   className="btn-secondary" 
@@ -171,18 +163,12 @@ export function FileDetailPage() {
           </div>
 
           {compressions.length === 0 ? (
-            <div className="glass-card" style={{ padding: 48, textAlign: 'center' }}>
-              <p style={{ fontSize: 32, marginBottom: 12 }}>🗜️</p>
-              <p style={{ fontSize: 16, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 8 }}>
-                No compressions yet
-              </p>
-              <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 20 }}>
-                Create your first compression to reduce the file size
-              </p>
-              <button className="btn-primary" onClick={() => navigate(`/files/${file.id}/compress`)}>
-                🗜️ Start Compression
-              </button>
-            </div>
+            <EmptyState
+              icon="🗜️"
+              title="No compressions yet"
+              subtitle="Create your first compression to reduce the file size"
+              action={{ label: '🗜️ Start Compression', onClick: () => navigate(`/files/${file.id}/compress`) }}
+            />
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(300px,1fr))', gap: 16 }}>
               {compressions.map(c => (

@@ -1,5 +1,5 @@
 import type { Compression } from '../types';
-import { formatBytes } from '../lib/utils';
+import { formatBytes, STATUS_BADGE_CLASS } from '../lib/utils';
 import { Play, Download, Trash2 } from 'lucide-react';
 import { compressionsApi } from '../api/compressions';
 
@@ -9,12 +9,6 @@ interface Props {
   onPlay?: (compression: Compression) => void;
   onDelete?: (compression: Compression) => void;
 }
-
-const STATUS_CLASS: Record<string, string> = {
-  processing: 'badge-processing',
-  done: 'badge-done',
-  failed: 'badge-failed',
-};
 
 export function CompressionCard({ compression, originalSize, onPlay, onDelete }: Props) {
   const reduction = originalSize && compression.size
@@ -49,7 +43,7 @@ export function CompressionCard({ compression, originalSize, onPlay, onDelete }:
             </span>
           )}
         </div>
-        <span className={`badge ${STATUS_CLASS[compression.status] ?? 'badge-processing'}`}>
+        <span className={`badge ${STATUS_BADGE_CLASS[compression.status] ?? 'badge-processing'}`}>
           {compression.status}
         </span>
       </div>
